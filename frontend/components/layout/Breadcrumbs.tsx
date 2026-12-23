@@ -12,7 +12,7 @@ export const Breadcrumbs: React.FC = () => {
 
   return (
     <nav className="flex items-center gap-1.5 text-xs text-slate-400">
-      <Link to="/dashboard" className="hover:text-slate-200 transition-colors flex items-center gap-1">
+      <Link to="/queue" className="hover:text-slate-200 transition-colors flex items-center gap-1">
         <Home className="w-3.5 h-3.5" />
       </Link>
       {pathnames.map((value, index) => {

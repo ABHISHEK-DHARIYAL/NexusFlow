@@ -31,7 +31,7 @@ export const RepositoryDetailPage: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const { repository: repo, latestReport, tasks: repoTasks, isLoading, error, syncRepository, refetch } = useRepository(id);
+  const { repository: repo, latestReport, tasks: repoTasks, isLoading, error, syncRepository, refetch, waitForReport } = useRepository(id);
   const { triggerAnalysis } = useAIReport();
 
   const handleSync = async () => {
@@ -51,7 +51,7 @@ export const RepositoryDetailPage: React.FC = () => {
     setIsAnalyzing(true);
     try {
       await triggerAnalysis(id, 'FULL_SCAN');
-      await refetch();
+      await waitForReport(latestReport?.id);
     } catch (err: any) {
       alert(err.message || 'Failed to trigger AI analysis');
     } finally {

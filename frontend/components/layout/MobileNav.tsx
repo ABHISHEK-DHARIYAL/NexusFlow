@@ -1,16 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  LayoutDashboard,
   GitBranch,
-  FileText,
   ListTodo,
   Cpu,
-  Bell,
   Settings,
 } from 'lucide-react';
 import { Drawer } from '../ui/Drawer';
-import { useNotificationStore } from '../../store/useNotificationStore';
 
 export interface MobileNavProps {
   isOpen: boolean;
@@ -18,20 +14,11 @@ export interface MobileNavProps {
 }
 
 export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
-  const { unreadCount } = useNotificationStore();
 
   const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
     { path: '/repositories', label: 'Repositories', icon: <GitBranch className="w-5 h-5" /> },
-    { path: '/analysis/reports', label: 'AI Reports', icon: <FileText className="w-5 h-5" /> },
     { path: '/queue', label: 'Queue Monitor', icon: <ListTodo className="w-5 h-5" /> },
     { path: '/workers', label: 'Workers', icon: <Cpu className="w-5 h-5" /> },
-    {
-      path: '/notifications',
-      label: 'Notifications',
-      icon: <Bell className="w-5 h-5" />,
-      badge: unreadCount > 0 ? unreadCount : undefined,
-    },
     { path: '/settings', label: 'Settings', icon: <Settings className="w-5 h-5" /> },
   ];
 
@@ -53,11 +40,6 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
           >
             {item.icon}
             <span className="flex-1">{item.label}</span>
-            {item.badge !== undefined && (
-              <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-blue-500 text-white">
-                {item.badge}
-              </span>
-            )}
           </NavLink>
         ))}
       </nav>

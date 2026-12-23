@@ -1,3 +1,4 @@
+import './backend/utils/bigintJson';
 import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
@@ -8,7 +9,6 @@ import { helmetMiddleware, corsMiddleware, apiRateLimiter } from "./backend/midd
 import { requestLogger } from "./backend/middleware/requestLogger";
 import { errorHandler } from "./backend/middleware/errorHandler";
 import apiRoutes from "./backend/routes";
-import { schedulerService } from "./backend/services/SchedulerService";
 import { nexusWebSocketServer } from "./backend/websocket/WebSocketServer";
 
 async function startServer() {
@@ -23,9 +23,6 @@ async function startServer() {
   app.use(express.urlencoded({ extended: true, limit: "10mb" }));
   app.use(cookieParser());
   app.use(requestLogger);
-
-  // Boot Scheduler Service (real, Prisma-backed - see backend/services/SchedulerService.ts)
-  schedulerService.startLoop(30000);
 
   // Rate Limiting on API endpoints
   app.use("/api/", apiRateLimiter);
@@ -73,7 +70,6 @@ async function startServer() {
   // Graceful Shutdown
   const gracefulShutdown = (signal: string) => {
     logger.system.info(`Received ${signal}. Initiating graceful shutdown...`);
-    schedulerService.stopLoop();
     nexusWebSocketServer.close();
     server.close(() => {
       logger.system.info('HTTP server closed.');

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useAuthStore } from '../store/useAuthStore';
-import { useNotificationStore } from '../store/useNotificationStore';
 import { useQueueStore } from '../store/useQueueStore';
 
 export interface WebSocketMessage {
@@ -20,7 +19,6 @@ export interface UseWebSocketReturn {
 
 export function useWebSocket(): UseWebSocketReturn {
   const { accessToken, isAuthenticated, user } = useAuthStore();
-  const { addNotification } = useNotificationStore();
   const { upsertTask } = useQueueStore();
 
   const [isConnected, setIsConnected] = useState<boolean>(false);
@@ -128,7 +126,7 @@ export function useWebSocket(): UseWebSocketReturn {
   const handleRealtimeEvent = (msg: WebSocketMessage) => {
     const { type, data } = msg;
 
-    // 1. Task events -> Update Task Store
+    // Task events -> Update Task Store
     if (type.startsWith('task:')) {
       if (data?.taskId || data?.id) {
         upsertTask({
@@ -139,16 +137,6 @@ export function useWebSocket(): UseWebSocketReturn {
           updatedAt: new Date().toISOString(),
         });
       }
-    }
-
-    // 2. Map domain events -> Notifications
-    if (type.includes('completed') || type.includes('due') || type.includes('ready') || type.includes('failed')) {
-      addNotification({
-        userId: data?.userId || user?.id || 'user-1',
-        title: `Real-time Event: ${type}`,
-        message: data?.message || data?.error || `Update received for ${type}`,
-        type: type.includes('failed') ? 'SYSTEM_ALERT' : 'ANALYSIS_READY',
-      });
     }
   };
 

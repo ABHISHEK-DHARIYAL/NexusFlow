@@ -3,7 +3,6 @@ import { Menu } from 'lucide-react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { GlobalSearch } from './GlobalSearch';
 import { ThemeToggle } from './ThemeToggle';
-import { NotificationButton } from './NotificationButton';
 import { UserMenu } from './UserMenu';
 import { MobileNav } from './MobileNav';
 
@@ -28,7 +27,6 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenCommandPalette }) => {
 
       <div className="flex items-center gap-3">
         <GlobalSearch onOpenCommandPalette={onOpenCommandPalette} />
-        <NotificationButton />
         <ThemeToggle />
         <UserMenu />
       </div>

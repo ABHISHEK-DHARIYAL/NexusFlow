@@ -23,7 +23,7 @@ export const LoginPage: React.FC = () => {
   // Already signed in (saved session restored) -> straight to the app.
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate('/dashboard', { replace: true });
+      navigate('/queue', { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate]);
 
@@ -54,7 +54,7 @@ export const LoginPage: React.FC = () => {
         : await loginWithPassword(cleanEmail, password);
     setSubmitting(false);
 
-    if (ok) navigate('/dashboard', { replace: true });
+    if (ok) navigate('/queue', { replace: true });
   };
 
   const errorMessage = localError || authError;

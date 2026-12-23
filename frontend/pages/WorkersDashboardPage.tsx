@@ -1,12 +1,10 @@
 import React from 'react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { WorkerCard } from '../components/worker/WorkerCard';
-import { WorkerUtilizationChart } from '../components/charts/WorkerUtilizationChart';
-import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { useWorkers } from '../hooks';
-import { Cpu, RefreshCw, Loader2 } from 'lucide-react';
-import { mockWorkerUtilizationStats } from '../mocks/dashboard';
+import { Card } from '../components/ui/Card';
+import { RefreshCw, Loader2 } from 'lucide-react';
 
 export const WorkersDashboardPage: React.FC = () => {
   const { workers, isLoading, error, refetch, scaleWorker } = useWorkers();
@@ -26,18 +24,6 @@ export const WorkersDashboardPage: React.FC = () => {
         </Button>
       }
     >
-      {/* Chart Section */}
-      <Card>
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="font-semibold text-slate-100 text-sm">Cluster Utilization Telemetry</h3>
-            <p className="text-xs text-slate-400">Live CPU and Heap memory footprint per worker node</p>
-          </div>
-          <Cpu className="w-4 h-4 text-emerald-400" />
-        </div>
-        <WorkerUtilizationChart data={mockWorkerUtilizationStats} />
-      </Card>
-
       {/* Grid of Workers */}
       <div className="space-y-3">
         <h3 className="text-base font-bold text-slate-100">Worker Instances ({workers.length})</h3>

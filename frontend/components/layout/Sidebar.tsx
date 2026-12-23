@@ -1,28 +1,14 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard,
   GitBranch,
-  FileText,
   ListTodo,
   Cpu,
   History,
-  Bell,
   Settings as SettingsIcon,
   ChevronLeft,
   ChevronRight,
-  ShieldAlert,
-  ShieldCheck,
-  Code2,
-  Trophy,
-  Globe,
-  FileCheck,
-  Briefcase,
-  Bot,
-  Building2,
-  Clock,
 } from 'lucide-react';
-import { useNotificationStore } from '../../store/useNotificationStore';
 
 export interface SidebarProps {
   isCollapsed: boolean;
@@ -31,30 +17,12 @@ export interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse }) => {
   const location = useLocation();
-  const { unreadCount } = useNotificationStore();
 
   const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
     { path: '/repositories', label: 'Repositories', icon: <GitBranch className="w-5 h-5" /> },
-    { path: '/leetcode', label: 'LeetCode Analytics', icon: <Code2 className="w-5 h-5" /> },
-    { path: '/codeforces', label: 'Codeforces Analytics', icon: <Trophy className="w-5 h-5" /> },
-    { path: '/portfolio', label: 'Portfolio Intelligence', icon: <Globe className="w-5 h-5" /> },
-    { path: '/resume', label: 'Resume Intelligence', icon: <FileCheck className="w-5 h-5" /> },
-    { path: '/verification', label: 'Developer Verification', icon: <ShieldCheck className="w-5 h-5" /> },
-    { path: '/jobs', label: 'Job Intelligence', icon: <Briefcase className="w-5 h-5" /> },
-    { path: '/applications', label: 'Job Tracker', icon: <Building2 className="w-5 h-5" /> },
-    { path: '/career', label: 'Career + Interview Coach', icon: <Bot className="w-5 h-5" /> },
-    { path: '/automations', label: 'Automations', icon: <Clock className="w-5 h-5" /> },
-    { path: '/analysis/reports', label: 'AI Reports', icon: <FileText className="w-5 h-5" /> },
     { path: '/queue', label: 'Queue Monitor', icon: <ListTodo className="w-5 h-5" /> },
     { path: '/workers', label: 'Workers', icon: <Cpu className="w-5 h-5" /> },
     { path: '/executions', label: 'Execution History', icon: <History className="w-5 h-5" /> },
-    {
-      path: '/notifications',
-      label: 'Notifications',
-      icon: <Bell className="w-5 h-5" />,
-      badge: unreadCount > 0 ? unreadCount : undefined,
-    },
     { path: '/settings', label: 'Settings', icon: <SettingsIcon className="w-5 h-5" /> },
   ];
 
@@ -95,11 +63,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
                 {item.icon}
               </div>
               {!isCollapsed && <span className="flex-1 truncate">{item.label}</span>}
-              {!isCollapsed && item.badge !== undefined && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-blue-500 text-white">
-                  {item.badge}
-                </span>
-              )}
             </NavLink>
           );
         })}
