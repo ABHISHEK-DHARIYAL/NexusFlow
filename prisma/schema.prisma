@@ -1,7 +1,8 @@
 // Prisma Schema for NexusFlow — AI-Powered Developer Intelligence Platform
-// Database: TiDB Cloud (MySQL-compatible, so the provider stays "mysql")
+// Database Provider: MySQL
 
 datasource db {
+  // TiDB Cloud is MySQL-compatible, so the provider stays "mysql"
   provider = "mysql"
   url      = env("DATABASE_URL")
 }

@@ -1,9 +1,11 @@
 import { authService } from './auth.service';
 import { userService } from './user.service';
 import { repositoryService } from './repository.service';
+import { dashboardService } from './dashboard.service';
 import { taskService } from './task.service';
 import { workerService } from './worker.service';
 import { analysisService } from './analysis.service';
+import { notificationService } from './notification.service';
 import { settingsService } from './settings.service';
 
 export {
@@ -17,9 +19,11 @@ export {
   authService,
   userService,
   repositoryService,
+  dashboardService,
   taskService,
   workerService,
   analysisService,
+  notificationService,
   settingsService,
 };
 
@@ -31,6 +35,7 @@ export const api = {
   logout: () => authService.logout(),
 
   // Dashboard
+  getDashboardSummary: () => dashboardService.getSummary(),
 
   // Repositories
   getRepositories: () => repositoryService.getRepositories(),
@@ -62,4 +67,9 @@ export const api = {
   getReport: (reportId: string) => analysisService.getReportById(reportId),
   triggerAnalysis: (repositoryId: string, taskType?: string) =>
     analysisService.triggerAnalysis(repositoryId, taskType),
+
+  // Notifications
+  getNotifications: () => notificationService.getNotifications(),
+  markNotificationRead: (id: string) => notificationService.markAsRead(id),
+  markAllNotificationsRead: () => notificationService.markAllAsRead(),
 };

@@ -2,20 +2,17 @@ import React from 'react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { Card } from '../components/ui/Card';
 import { StatusBadge } from '../components/ui/StatusBadge';
-import { useTasks } from '../hooks';
+import { mockTasks } from '../mocks/tasks';
 import { History, CheckCircle, Clock } from 'lucide-react';
 
 export const ExecutionHistoryPage: React.FC = () => {
-  const { tasks } = useTasks();
-  const history = tasks.filter((t) => ['COMPLETED', 'FAILED', 'CANCELLED'].includes(t.status));
-
   return (
     <PageContainer
       title="Execution History"
-      description="Historical log audits for completed, failed and cancelled tasks."
+      description="Historical log audits for completed and failed AST analysis tasks."
     >
       <div className="space-y-3">
-        {history.map((task) => (
+        {mockTasks.map((task) => (
           <Card key={task.id} className="flex items-center justify-between p-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">

@@ -17,7 +17,7 @@ export const NotFoundPage: React.FC = () => {
         The route or resource you requested does not exist or has been moved.
       </p>
       <Button
-        onClick={() => navigate('/queue')}
+        onClick={() => navigate('/dashboard')}
         className="mt-6"
         leftIcon={<Home className="w-4 h-4" />}
       >

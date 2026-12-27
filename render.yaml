@@ -1,4 +1,5 @@
-# One-service deploy: Render builds the frontend + backend and serves both
+# Two services: the Node app and the Java worker.
+# The app service: Render builds the frontend + backend and serves both
 # from the same URL (so login cookies are first-party and need no CORS setup).
 services:
   - type: web
@@ -25,3 +26,30 @@ services:
         sync: false
       - key: BACKEND_URL         # same URL as above
         sync: false
+      - key: JAVA_WORKER_URL     # e.g. https://nexusflow-worker.onrender.com
+        sync: false
+      - key: JAVA_WORKER_SECRET  # copied from the worker, so the two match
+        fromService:
+          type: web
+          name: nexusflow-worker
+          envVarKey: JAVA_WORKER_SECRET
+
+  - type: web
+    name: nexusflow-worker
+    runtime: docker
+    plan: free
+    dockerfilePath: ./worker/Dockerfile
+    dockerContext: ./worker
+    envVars:
+      - key: JAVA_WORKER_SECRET
+        generateValue: true
+      - key: WORKER_HOST
+        value: 0.0.0.0
+      - key: WORKER_PORT
+        value: "10000"
+      - key: MIN_WORKERS
+        value: "2"
+      - key: MAX_WORKERS
+        value: "4"
+      - key: QUEUE_CAPACITY
+        value: "100"

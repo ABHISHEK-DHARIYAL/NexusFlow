@@ -1,6 +1,6 @@
 # Deploy: TiDB Cloud (database) + Render (app)
 
-TiDB Cloud hosts only the database. Render runs the website and API.
+TiDB Cloud hosts only the database. Render runs the website/API and the Java worker.
 
 ## 1. Database
 1. At tidbcloud.com, create a **Starter** instance. Keep the spending limit at 0.
@@ -18,6 +18,11 @@ If the password has characters such as `@ : / ? #`, URL-encode them.
 4. Deploy. `npm start` runs `prisma migrate deploy`, which creates the tables.
 
 For an existing Render service, change `DATABASE_URL` and redeploy.
+
+## Java worker
+The Blueprint creates `nexusflow-worker` too and shares `JAVA_WORKER_SECRET`.
+Set `JAVA_WORKER_URL` on `nexusflow` to the worker's `https://...onrender.com` address.
+If you already have these services, add the variables by hand.
 
 ## 3. Check
 Open `/api/health`, then register an account.

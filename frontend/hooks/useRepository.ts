@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { repositoryService } from '../services/repository.service';
-import { analysisService } from '../services/analysis.service';
 import { Repository, AIAnalysisReport, Task } from '../types';
 
 export const useRepository = (id: string | undefined) => {
@@ -17,9 +16,7 @@ export const useRepository = (id: string | undefined) => {
     try {
       const data = await repositoryService.getRepositoryById(id);
       setRepository(data.repository);
-      // Reports come from their own endpoint (newest first)
-      const reports = await analysisService.getReportsByRepo(id);
-      setLatestReport(reports[0]);
+      setLatestReport(data.latestReport);
       setTasks(data.tasks || []);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch repository details');
@@ -32,20 +29,6 @@ export const useRepository = (id: string | undefined) => {
     fetchRepo();
   }, [fetchRepo]);
 
-  // Analysis runs in the background, so poll until a new report is saved.
-  const waitForReport = async (previousId?: string) => {
-    if (!id) return;
-    for (let attempt = 0; attempt < 30; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      const [newest] = await analysisService.getReportsByRepo(id);
-      if (newest && newest.id !== previousId) {
-        setLatestReport(newest);
-        return;
-      }
-    }
-    throw new Error('Analysis is taking longer than expected. Check the queue, then reload this page.');
-  };
-
   const syncRepository = async () => {
     if (!id) return;
     const res = await repositoryService.syncRepository(id);
@@ -53,5 +36,5 @@ export const useRepository = (id: string | undefined) => {
     return res;
   };
 
-  return { repository, latestReport, tasks, isLoading, error, refetch: fetchRepo, syncRepository, waitForReport };
+  return { repository, latestReport, tasks, isLoading, error, refetch: fetchRepo, syncRepository };
 };

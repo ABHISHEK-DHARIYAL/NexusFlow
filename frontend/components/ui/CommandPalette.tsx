@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
+  LayoutDashboard,
   GitBranch,
+  FileText,
   ListTodo,
   Cpu,
   Settings as SettingsIcon,
@@ -44,10 +46,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
 
   const actions = [
     {
+      id: 'dash',
+      label: 'Go to Dashboard',
+      icon: <LayoutDashboard className="w-4 h-4 text-blue-400" />,
+      perform: () => navigate('/dashboard'),
+    },
+    {
       id: 'repos',
       label: 'Go to Repositories',
       icon: <GitBranch className="w-4 h-4 text-indigo-400" />,
       perform: () => navigate('/repositories'),
+    },
+    {
+      id: 'reports',
+      label: 'Go to AI Reports',
+      icon: <FileText className="w-4 h-4 text-purple-400" />,
+      perform: () => navigate('/analysis/reports'),
     },
     {
       id: 'queue',
@@ -75,7 +89,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     },
     {
       id: 'logout',
-      label: 'Sign Out',
+      label: 'Sign Out (Placeholder)',
       icon: <LogOut className="w-4 h-4 text-rose-400" />,
       perform: () => {
         logout();
