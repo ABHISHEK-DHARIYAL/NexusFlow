@@ -13,7 +13,7 @@ services:
         value: production
       - key: NODE_VERSION
         value: "20"
-      - key: DATABASE_URL        # MySQL connection string - paste it in the Render dashboard
+      - key: DATABASE_URL        # TiDB Cloud URL ending in /nexusflow?sslaccept=strict - paste it in Render
         sync: false
       - key: JWT_SECRET
         generateValue: true

@@ -101,7 +101,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="text-[10px] text-emerald-400 font-mono">ONLINE</span>
           </div>
           <p className="text-[10px] text-slate-500 leading-relaxed">
-            MySQL • Node.js Express • Java 21 Concurrency Engine • Gemini 3.6 Flash
+            TiDB Cloud • Node.js Express • Java 21 Concurrency Engine • Gemini 3.6 Flash
           </p>
         </div>
       </div>
