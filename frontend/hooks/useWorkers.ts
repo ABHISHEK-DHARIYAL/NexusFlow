@@ -29,11 +29,5 @@ export const useWorkers = () => {
     fetchWorkerData();
   }, [fetchWorkerData]);
 
-  const scaleWorker = async (workerId: string, maxThreads: number) => {
-    const updated = await workerService.scaleWorkerThreads(workerId, maxThreads);
-    setWorkers((prev) => prev.map((w) => (w.id === workerId || w.workerId === workerId ? updated : w)));
-    return updated;
-  };
-
-  return { workers, metrics, isLoading, error, refetch: fetchWorkerData, scaleWorker };
+  return { workers, metrics, isLoading, error, refetch: fetchWorkerData };
 };

@@ -59,8 +59,6 @@ export const api = {
   // Workers
   getWorkers: () => workerService.getWorkers(),
   getWorkerMetrics: () => workerService.getWorkerMetrics(),
-  scaleWorkerThreads: (workerId: string, maxThreads: number) =>
-    workerService.scaleWorkerThreads(workerId, maxThreads),
 
   // Reports
   getReports: () => analysisService.getReports(),

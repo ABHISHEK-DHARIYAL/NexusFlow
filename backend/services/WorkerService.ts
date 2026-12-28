@@ -2,6 +2,8 @@ import { WorkerRepository } from '../repositories/WorkerRepository';
 import { NotFoundError } from '../utils/errors';
 import { WorkerStatus, Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
+import { javaWorkerClient } from '../worker/JavaWorkerClient';
+import { env } from '../config/env';
 
 export class WorkerService {
   constructor(private workerRepository = new WorkerRepository()) {}
@@ -14,7 +16,43 @@ export class WorkerService {
     return worker;
   }
 
+  /** Pulls live pool statistics from the Java service into the Worker tables. */
+  async refreshFromJava() {
+    const workerId = 'java-worker';
+    try {
+      const m = await javaWorkerClient.getMetrics();
+      const data = {
+        hostIdentifier: env.JAVA_WORKER_URL,
+        status: m.activeWorkers > 0 ? WorkerStatus.BUSY : WorkerStatus.IDLE,
+        activeThreads: m.activeWorkers,
+        maxThreads: m.workerCount,
+        tasksCompleted: m.completedTasks,
+        tasksFailed: m.failedTasks,
+        lastHeartbeat: new Date(),
+      };
+      const worker = await prisma.worker.upsert({ where: { workerId }, create: { workerId, ...data }, update: data });
+      await prisma.workerMetrics.deleteMany({ where: { workerId: worker.id } });
+      await prisma.workerMetrics.create({
+        data: {
+          workerId: worker.id,
+          cpuUsagePercent: 0,
+          memoryUsageMB: 0,
+          memoryUsagePercent: 0,
+          activeThreads: m.activeWorkers,
+          queueDepth: m.queueDepth,
+          tasksCompleted: m.completedTasks,
+          tasksFailed: m.failedTasks,
+          avgExecutionTimeMs: 0,
+          throughputPerMin: m.throughput,
+        },
+      });
+    } catch {
+      await prisma.worker.updateMany({ where: { workerId }, data: { status: WorkerStatus.UNHEALTHY, activeThreads: 0 } });
+    }
+  }
+
   async getAllWorkers(params?: { status?: WorkerStatus }) {
+    await this.refreshFromJava();
     return this.workerRepository.findAll(params);
   }
 

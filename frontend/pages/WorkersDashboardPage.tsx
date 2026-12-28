@@ -7,12 +7,12 @@ import { useWorkers } from '../hooks';
 import { RefreshCw, Loader2 } from 'lucide-react';
 
 export const WorkersDashboardPage: React.FC = () => {
-  const { workers, isLoading, error, refetch, scaleWorker } = useWorkers();
+  const { workers, isLoading, error, refetch } = useWorkers();
 
   return (
     <PageContainer
-      title="Virtual Thread Workers"
-      description="Java 21 Virtual Thread cluster health, CPU/Memory load, and concurrency scaling."
+      title="Java Workers"
+      description="Live thread pool statistics from the Java worker service."
       action={
         <Button
           variant="outline"
@@ -47,7 +47,6 @@ export const WorkersDashboardPage: React.FC = () => {
               <WorkerCard
                 key={worker.id}
                 worker={worker}
-                onScaleThreads={(workerId) => scaleWorker(workerId, worker.maxThreads + 10)}
               />
             ))}
           </div>

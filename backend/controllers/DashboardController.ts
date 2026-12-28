@@ -45,7 +45,7 @@ export class DashboardController {
       prisma.task.count({ where: { userId, status: 'QUEUED' } }),
       prisma.task.count({ where: { userId, status: 'COMPLETED', completedAt: { gte: since24h } } }),
       prisma.worker.count({ where: { status: { in: ['IDLE', 'BUSY'] } } }),
-      prisma.repository.aggregate({ where: { userId }, _avg: { healthScore: true } }),
+      prisma.aIAnalysisReport.aggregate({ where: { repository: { userId } }, _avg: { overallScore: true } }),
       prisma.aIFinding.count({
         where: { severity: 'CRITICAL', report: { repository: { userId } } },
       }),
@@ -58,7 +58,7 @@ export class DashboardController {
       queuedTasks,
       completedTasks24h,
       activeWorkers,
-      avgHealthScore: healthAgg._avg.healthScore ?? 0,
+      avgHealthScore: Math.round(healthAgg._avg.overallScore ?? 0),
       criticalSecurityIssues,
       totalThroughputPerMin: throughput1m,
     });

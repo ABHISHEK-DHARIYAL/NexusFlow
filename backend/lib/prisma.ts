@@ -42,3 +42,8 @@ if ('$on' in prisma) {
 }
 
 export default prisma;
+
+// Prisma returns BigInt columns (e.g. githubRepoId), which JSON.stringify cannot serialize.
+(BigInt.prototype as unknown as { toJSON(): number }).toJSON = function (this: bigint) {
+  return Number(this);
+};

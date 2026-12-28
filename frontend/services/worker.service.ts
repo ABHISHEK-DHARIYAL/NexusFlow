@@ -20,14 +20,4 @@ export const workerService = {
     return (response.data as { metrics: WorkerMetrics[] }).metrics || [];
   },
 
-  async scaleWorkerThreads(workerId: string, maxThreads: number): Promise<Worker> {
-    const response = await apiClient.post<ApiResponse<Worker> | { worker: Worker }>(
-      '/workers/scale',
-      { workerId, maxThreads }
-    );
-    if ('worker' in response.data) {
-      return response.data.worker;
-    }
-    return response.data.data;
-  },
 };

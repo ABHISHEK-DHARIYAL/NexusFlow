@@ -7,10 +7,11 @@ import { Worker } from '../../types';
 
 export interface WorkerCardProps {
   worker: Worker;
-  onScaleThreads?: (workerId: string) => void;
-}
+  }
 
-export const WorkerCard: React.FC<WorkerCardProps> = ({ worker, onScaleThreads }) => {
+export const WorkerCard: React.FC<WorkerCardProps> = ({ worker }) => {
+  const usage = worker.maxThreads ? Math.round((worker.activeThreads / worker.maxThreads) * 100) : 0;
+
   return (
     <Card className="flex flex-col justify-between space-y-4">
       <div className="flex items-start justify-between">
@@ -31,18 +32,14 @@ export const WorkerCard: React.FC<WorkerCardProps> = ({ worker, onScaleThreads }
       <div className="space-y-3 bg-slate-950/40 p-3 rounded-lg border border-slate-800/80 text-xs">
         <div>
           <div className="flex justify-between text-slate-400 mb-1 font-mono">
-            <span>CPU Usage</span>
-            <span>{worker.cpuUsagePercent ?? 0}%</span>
+            <span>Pool Utilisation</span>
+            <span>{usage}%</span>
           </div>
-          <Progress value={worker.cpuUsagePercent ?? 0} size="sm" variant={worker.cpuUsagePercent && worker.cpuUsagePercent > 80 ? 'rose' : 'emerald'} />
+          <Progress value={usage} size="sm" variant={usage > 80 ? 'rose' : 'emerald'} />
         </div>
-
-        <div>
-          <div className="flex justify-between text-slate-400 mb-1 font-mono">
-            <span>Memory Usage</span>
-            <span>{worker.memoryUsagePercent ?? 0}%</span>
-          </div>
-          <Progress value={worker.memoryUsagePercent ?? 0} size="sm" variant={worker.memoryUsagePercent && worker.memoryUsagePercent > 80 ? 'amber' : 'blue'} />
+        <div className="flex justify-between text-slate-400 font-mono">
+          <span>Queue Depth</span>
+          <span>{(worker as any).metrics?.[0]?.queueDepth ?? 0}</span>
         </div>
       </div>
 

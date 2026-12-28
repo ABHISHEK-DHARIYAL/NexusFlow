@@ -56,6 +56,9 @@ export class TaskRepository implements ITaskRepository {
   }
 
   async updateStatus(id: string, status: TaskStatus, progress?: number, failureReason?: string): Promise<Task> {
+    // A cancelled task stays cancelled, even if its background work finishes later.
+    const current = await prisma.task.findUnique({ where: { id } });
+    if (current?.status === 'CANCELLED') return current;
     const data: Prisma.TaskUpdateInput = {
       status,
       ...(progress !== undefined && { progress }),

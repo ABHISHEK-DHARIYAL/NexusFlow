@@ -4,6 +4,9 @@ import { TaskRepository } from '../repositories/TaskRepository';
 import { logger } from '../logger';
 import { workerConfig } from '../worker/workerConfig';
 
+// These run inside Node, which owns their status. The Java worker only mirrors them.
+export const NODE_EXECUTED = ['REPOSITORY_SYNC', 'AI_ANALYSIS', 'LEETCODE_ANALYSIS', 'CODEFORCES_ANALYSIS'];
+
 export class TaskSyncService {
   private pollingInterval: NodeJS.Timeout | null = null;
 
@@ -31,12 +34,14 @@ export class TaskSyncService {
       };
 
       const response = await this.workerClient.submitTask(payload, correlationId);
+      if (NODE_EXECUTED.includes(taskTypeMapped)) return;
       
       const mappedStatus = this.mapJavaStatusToPrisma(response.status);
       await this.taskRepository.updateStatus(task.id, mappedStatus);
       logger.worker.info(`Task ${task.id} successfully dispatched to Java worker. Initial status: ${response.status}`);
     } catch (err: any) {
       logger.worker.error(`Failed to dispatch task ${task.id} to Java worker: ${err.message}`);
+      if (NODE_EXECUTED.includes(task.taskType)) return;
       await this.taskRepository.updateStatus(task.id, TaskStatus.FAILED, undefined, `Worker dispatch error: ${err.message}`);
     }
   }
@@ -44,6 +49,7 @@ export class TaskSyncService {
   public async syncTask(taskId: string, correlationId?: string): Promise<any> {
     const task = await this.taskRepository.findById(taskId);
     if (!task) return null;
+    if (NODE_EXECUTED.includes(task.taskType)) return task;
 
     if (task.status === TaskStatus.COMPLETED || task.status === TaskStatus.FAILED || task.status === TaskStatus.CANCELLED) {
       return task;

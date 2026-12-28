@@ -1,7 +1,8 @@
 import { TaskRepository } from '../repositories/TaskRepository';
 import { NotFoundError, BadRequestError } from '../utils/errors';
 import { Prisma, TaskStatus, TaskPriority } from '@prisma/client';
-import { TaskSyncService, taskSyncService } from './TaskSyncService';
+import { TaskSyncService, taskSyncService, NODE_EXECUTED } from './TaskSyncService';
+import { runNodeTask } from './taskRunner';
 import { assertResourceOwnership, AuthUser } from '../utils/ownership';
 import { taskEventEmitter } from './TaskEventEmitter';
 import { javaWorkerClient } from '../worker/JavaWorkerClient';
@@ -30,7 +31,16 @@ export class TaskService {
   }
 
   async getAllTasks(params?: { page?: number; limit?: number; status?: TaskStatus; priority?: TaskPriority; userId?: string; repositoryId?: string }) {
-    return this.taskRepository.findAll(params);
+    const result = await this.taskRepository.findAll(params);
+    // Refresh unfinished Java-executed tasks so lists don't show stale statuses.
+    result.tasks = await Promise.all(
+      result.tasks.map(async (t: any) =>
+        t.status === TaskStatus.QUEUED || t.status === TaskStatus.RUNNING
+          ? { ...t, ...(await this.syncService.syncTask(t.id)) }
+          : t
+      )
+    );
+    return result;
   }
 
   async createTask(data: Prisma.TaskCreateInput) {
@@ -120,6 +130,11 @@ export class TaskService {
 
     if (task.status !== TaskStatus.FAILED) {
       throw new BadRequestError(`Only failed tasks can be retried (current status: ${task.status})`);
+    }
+
+    if (NODE_EXECUTED.includes(task.taskType)) {
+      const newId = await runNodeTask((task as any).userId, task.taskType, (task as any).repositoryId);
+      return this.taskRepository.findById(newId);
     }
 
     const updated = await this.taskRepository.updateStatus(id, TaskStatus.QUEUED, 0, undefined);

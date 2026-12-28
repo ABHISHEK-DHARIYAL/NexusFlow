@@ -3,7 +3,7 @@ import { Task, TaskExecutionLog, ApiResponse } from '../types';
 
 export const taskService = {
   async getTasks(): Promise<Task[]> {
-    const response = await apiClient.get<ApiResponse<Task[]> | { tasks: Task[] }>('/tasks');
+    const response = await apiClient.get<ApiResponse<Task[]> | { tasks: Task[] }>('/tasks?limit=100');
     if ('data' in response.data && Array.isArray(response.data.data)) {
       return response.data.data;
     }

@@ -1,5 +1,6 @@
 import { scheduledJobRepository, ScheduledJobRepository } from '../repositories/ScheduledJobRepository';
-import { TaskService } from './TaskService';
+import { runNodeTask } from './taskRunner';
+import { prisma } from '../lib/prisma';
 import { scheduleEventEmitter } from './ScheduleEventEmitter';
 import { calculateNextRunAt, validateCronExpression, isValidTimezone } from '../utils/cronUtils';
 import { ForbiddenError, NotFoundError, BadRequestError } from '../utils/errors';
@@ -33,7 +34,6 @@ export class SchedulerService {
 
   constructor(
     private repository: ScheduledJobRepository = scheduledJobRepository,
-    private taskService: TaskService = new TaskService(),
   ) {}
 
   /**
@@ -475,33 +475,23 @@ export class SchedulerService {
 
       switch (job.jobType.toUpperCase()) {
         case 'GITHUB_SYNC': {
-          const task = await (this.taskService as any).createTask({
-            userId: job.userId,
-            repositoryId: job.resourceId || 'repo_01',
-            taskType: 'REPOSITORY_SYNC' as any,
-            priority: 'MEDIUM' as any,
-          });
-          taskId = task.id;
+          const repoIds = job.resourceId
+            ? [job.resourceId]
+            : (await prisma.repository.findMany({ where: { userId: job.userId }, select: { id: true } })).map((r) => r.id);
+          if (repoIds.length === 0) throw new BadRequestError('Import a repository before running GitHub sync');
+          for (const repoId of repoIds) {
+            taskId = await runNodeTask(job.userId, 'REPOSITORY_SYNC', repoId);
+          }
           break;
         }
 
         case 'LEETCODE_SYNC': {
-          const task = await (this.taskService as any).createTask({
-            userId: job.userId,
-            taskType: 'LEETCODE_SYNC' as any,
-            priority: 'MEDIUM' as any,
-          });
-          taskId = task.id;
+          taskId = await runNodeTask(job.userId, 'LEETCODE_ANALYSIS');
           break;
         }
 
         case 'CODEFORCES_SYNC': {
-          const task = await (this.taskService as any).createTask({
-            userId: job.userId,
-            taskType: 'CODEFORCES_SYNC' as any,
-            priority: 'MEDIUM' as any,
-          });
-          taskId = task.id;
+          taskId = await runNodeTask(job.userId, 'CODEFORCES_ANALYSIS');
           break;
         }
 
