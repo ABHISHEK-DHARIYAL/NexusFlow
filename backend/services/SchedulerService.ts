@@ -1,8 +1,5 @@
 import { scheduledJobRepository, ScheduledJobRepository } from '../repositories/ScheduledJobRepository';
 import { TaskService } from './TaskService';
-import { careerReportService, CareerReportService } from './CareerReportService';
-import { unifiedCareerDashboardService, UnifiedCareerDashboardService } from './UnifiedCareerDashboardService';
-import { applicationService, ApplicationService } from './ApplicationService';
 import { scheduleEventEmitter } from './ScheduleEventEmitter';
 import { calculateNextRunAt, validateCronExpression, isValidTimezone } from '../utils/cronUtils';
 import { ForbiddenError, NotFoundError, BadRequestError } from '../utils/errors';
@@ -37,9 +34,6 @@ export class SchedulerService {
   constructor(
     private repository: ScheduledJobRepository = scheduledJobRepository,
     private taskService: TaskService = new TaskService(),
-    private reportService: CareerReportService = careerReportService,
-    private dashboardService: UnifiedCareerDashboardService = unifiedCareerDashboardService,
-    private appService: ApplicationService = applicationService
   ) {}
 
   /**
@@ -87,13 +81,6 @@ export class SchedulerService {
       'GITHUB_SYNC',
       'LEETCODE_SYNC',
       'CODEFORCES_SYNC',
-      'PORTFOLIO_REFRESH',
-      'RESUME_ANALYSIS',
-      'PROFILE_REFRESH',
-      'JOB_READINESS_REFRESH',
-      'CAREER_REPORT',
-      'APPLICATION_FOLLOWUP_CHECK',
-      'CAREER_INSIGHT',
     ];
 
     if (!validTypes.includes(input.jobType.toUpperCase())) {
@@ -248,36 +235,6 @@ export class SchedulerService {
         name: 'Weekly Codeforces Sync',
         description: 'Update Codeforces contest ratings, tag weaknesses, and submission history.',
         jobType: 'CODEFORCES_SYNC',
-        frequency: 'WEEKLY',
-        time: '09:00',
-        timezone: 'UTC',
-        recommended: false,
-      },
-      {
-        id: 'tpl_weekly_career_report',
-        name: 'Weekly Career Report',
-        description: 'Generate an executive multi-vector career progress report every Monday.',
-        jobType: 'CAREER_REPORT',
-        frequency: 'WEEKLY',
-        time: '09:00',
-        timezone: 'UTC',
-        recommended: true,
-      },
-      {
-        id: 'tpl_daily_app_followup_check',
-        name: 'Application Follow-up Check',
-        description: 'Check active job applications daily for overdue follow-ups and interview dates.',
-        jobType: 'APPLICATION_FOLLOWUP_CHECK',
-        frequency: 'DAILY',
-        time: '09:00',
-        timezone: 'UTC',
-        recommended: true,
-      },
-      {
-        id: 'tpl_weekly_career_insight',
-        name: 'Weekly AI Career Insight',
-        description: 'Synthesize career momentum and actionable priority changes automatically.',
-        jobType: 'CAREER_INSIGHT',
         frequency: 'WEEKLY',
         time: '09:00',
         timezone: 'UTC',
@@ -545,71 +502,6 @@ export class SchedulerService {
             priority: 'MEDIUM' as any,
           });
           taskId = task.id;
-          break;
-        }
-
-        case 'PORTFOLIO_REFRESH': {
-          const task = await (this.taskService as any).createTask({
-            userId: job.userId,
-            taskType: 'PORTFOLIO_CRAWL' as any,
-            priority: 'MEDIUM' as any,
-          });
-          taskId = task.id;
-          break;
-        }
-
-        case 'RESUME_ANALYSIS': {
-          const task = await (this.taskService as any).createTask({
-            userId: job.userId,
-            taskType: 'RESUME_ANALYSIS' as any,
-            priority: 'MEDIUM' as any,
-          });
-          taskId = task.id;
-          break;
-        }
-
-        case 'PROFILE_REFRESH': {
-          const task = await (this.taskService as any).createTask({
-            userId: job.userId,
-            taskType: 'CROSS_PLATFORM_VERIFICATION' as any,
-            priority: 'MEDIUM' as any,
-          });
-          taskId = task.id;
-          break;
-        }
-
-        case 'JOB_READINESS_REFRESH': {
-          const task = await (this.taskService as any).createTask({
-            userId: job.userId,
-            taskType: 'JOB_READINESS_ANALYSIS' as any,
-            priority: 'MEDIUM' as any,
-          });
-          taskId = task.id;
-          break;
-        }
-
-        case 'CAREER_REPORT': {
-          await this.reportService.generateReport({
-            userId: job.userId,
-            type: 'CAREER',
-            title: `Scheduled Weekly Career Report (${new Date().toLocaleDateString()})`,
-          });
-          break;
-        }
-
-        case 'APPLICATION_FOLLOWUP_CHECK': {
-          const stats = await this.appService.getStats(job.userId);
-          logger?.system?.info?.(
-            `[SchedulerService] Application follow-up check for ${job.userId}: ${stats.needsAction} applications need action`
-          );
-          break;
-        }
-
-        case 'CAREER_INSIGHT': {
-          const overview = await this.dashboardService.getOverview(job.userId);
-          logger?.system?.info?.(
-            `[SchedulerService] Automated Career Insight generated for user ${job.userId}. Health Score: ${overview.scorecard.jobReadiness?.score ?? 85}`
-          );
           break;
         }
 

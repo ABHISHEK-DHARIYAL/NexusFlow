@@ -1,5 +1,4 @@
 import { Request, Response } from 'express';
-import { unifiedCareerDashboardService } from '../services/UnifiedCareerDashboardService';
 import { prisma } from '../lib/prisma';
 import { UnauthorizedError } from '../utils/errors';
 
@@ -12,45 +11,6 @@ function requireUserId(req: Request): string {
 }
 
 export class DashboardController {
-  public getOverview = async (req: Request, res: Response): Promise<void> => {
-    const userId = requireUserId(req);
-    const overview = await unifiedCareerDashboardService.getOverview(userId);
-    res.json(overview);
-  };
-
-  public getStrengths = async (req: Request, res: Response): Promise<void> => {
-    const userId = requireUserId(req);
-    const overview = await unifiedCareerDashboardService.getOverview(userId);
-    res.json({
-      strengths: overview.topStrengths,
-    });
-  };
-
-  public getGaps = async (req: Request, res: Response): Promise<void> => {
-    const userId = requireUserId(req);
-    const overview = await unifiedCareerDashboardService.getOverview(userId);
-    res.json({
-      gaps: overview.topGaps,
-    });
-  };
-
-  public getActions = async (req: Request, res: Response): Promise<void> => {
-    const userId = requireUserId(req);
-    const overview = await unifiedCareerDashboardService.getOverview(userId);
-    res.json({
-      nextBestAction: overview.nextBestAction,
-      actions: overview.nextActions,
-    });
-  };
-
-  public getTimeline = async (req: Request, res: Response): Promise<void> => {
-    const userId = requireUserId(req);
-    const overview = await unifiedCareerDashboardService.getOverview(userId);
-    res.json({
-      timeline: overview.careerTimeline,
-    });
-  };
-
   /**
    * GET /api/dashboard/summary
    *

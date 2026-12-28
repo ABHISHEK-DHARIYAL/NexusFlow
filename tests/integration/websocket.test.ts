@@ -2,10 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createServer, Server } from 'http';
 import WebSocket from 'ws';
 import { NexusWebSocketServer } from '../../backend/websocket/WebSocketServer';
-import { applicationEventEmitter } from '../../backend/services/ApplicationEventEmitter';
 import { leetCodeEventEmitter } from '../../backend/services/LeetCodeEventEmitter';
 import { codeforcesEventEmitter } from '../../backend/services/CodeforcesService';
-import { jobEventEmitter } from '../../backend/services/JobEventEmitter';
 import { taskEventEmitter } from '../../backend/services/TaskEventEmitter';
 
 describe('WebSocket Real-Time Transport Integration Tests', () => {
@@ -97,7 +95,7 @@ describe('WebSocket Real-Time Transport Integration Tests', () => {
     });
 
     // Dispatch event specifically to user-123 (User A)
-    applicationEventEmitter.emit('application:created', {
+    taskEventEmitter.emit('task:created', {
       userId: 'user-123',
       applicationId: 'app-999',
       companyName: 'Google',
@@ -107,7 +105,7 @@ describe('WebSocket Real-Time Transport Integration Tests', () => {
     await new Promise((r) => setTimeout(r, 300));
 
     expect(userAMessages.length).toBe(1);
-    expect(userAMessages[0].type).toBe('application:created');
+    expect(userAMessages[0].type).toBe('task:created');
     expect(userAMessages[0].data.applicationId).toBe('app-999');
 
     // User B should receive 0 messages intended for User A
@@ -117,7 +115,7 @@ describe('WebSocket Real-Time Transport Integration Tests', () => {
     wsUserB.close();
   });
 
-  it('should forward LeetCode, Codeforces, Job, and Task events via EventEmitter', async () => {
+  it('should forward LeetCode, Codeforces, and Task events via EventEmitter', async () => {
     const ws = new WebSocket(`ws://127.0.0.1:${serverPort}/ws?token=mock_user-123`);
 
     // Wait for connection
@@ -146,12 +144,6 @@ describe('WebSocket Real-Time Transport Integration Tests', () => {
       rating: 3800,
     });
 
-    // Trigger Job readiness event
-    jobEventEmitter.emit('job_readiness:completed', {
-      userId: 'user-123',
-      jobId: 'job-55',
-      matchScore: 92,
-    });
 
     // Trigger Task event
     taskEventEmitter.emit('task:progress', {
@@ -164,7 +156,6 @@ describe('WebSocket Real-Time Transport Integration Tests', () => {
 
     expect(receivedEvents).toContain('leetcode:sync_started');
     expect(receivedEvents).toContain('codeforces:sync_completed');
-    expect(receivedEvents).toContain('job_readiness:completed');
     expect(receivedEvents).toContain('task:progress');
 
     ws.close();

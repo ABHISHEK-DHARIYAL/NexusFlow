@@ -12,7 +12,7 @@ export const DashboardStatsCards: React.FC<DashboardStatsCardsProps> = ({ summar
     {
       title: 'Total Repositories',
       value: summary.totalRepositories,
-      subtext: '5 monitored repositories',
+      subtext: 'Connected repositories',
       icon: <GitBranch className="w-5 h-5 text-blue-400" />,
       color: 'bg-blue-500/10 border-blue-500/20',
     },

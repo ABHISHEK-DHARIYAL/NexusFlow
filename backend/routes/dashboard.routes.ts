@@ -10,10 +10,5 @@ const controller = new DashboardController();
 router.use(requireAuth);
 
 router.get('/summary', asyncHandler(controller.getSummary));
-router.get('/overview', asyncHandler(controller.getOverview));
-router.get('/strengths', asyncHandler(controller.getStrengths));
-router.get('/gaps', asyncHandler(controller.getGaps));
-router.get('/actions', asyncHandler(controller.getActions));
-router.get('/timeline', asyncHandler(controller.getTimeline));
 
 export default router;

@@ -15,12 +15,6 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { LeetCodePage } from './pages/LeetCodePage';
 import { CodeforcesPage } from './pages/CodeforcesPage';
-import { PortfolioPage } from './pages/PortfolioPage';
-import { ResumePage } from './pages/ResumePage';
-import { VerificationPage } from './pages/VerificationPage';
-import { JobPage } from './pages/JobPage';
-import { ApplicationsPage } from './pages/ApplicationsPage';
-import { CareerPage } from './pages/CareerPage';
 import { AutomationsPage } from './pages/AutomationsPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -47,12 +41,6 @@ export default function App() {
             <Route path="/repositories/:id" element={<RepositoryDetailPage />} />
             <Route path="/leetcode" element={<LeetCodePage />} />
             <Route path="/codeforces" element={<CodeforcesPage />} />
-            <Route path="/portfolio" element={<PortfolioPage />} />
-            <Route path="/resume" element={<ResumePage />} />
-            <Route path="/verification" element={<VerificationPage />} />
-            <Route path="/jobs" element={<JobPage />} />
-            <Route path="/applications" element={<ApplicationsPage />} />
-            <Route path="/career" element={<CareerPage />} />
             <Route path="/automations" element={<AutomationsPage />} />
             <Route path="/schedules" element={<Navigate to="/automations" replace />} />
             <Route path="/analysis" element={<Navigate to="/analysis/reports" replace />} />

@@ -196,7 +196,7 @@ export const AutomationsPage: React.FC = () => {
   });
 
   return (
-    <PageContainer title="Automated Career Intelligence Scheduler">
+    <PageContainer title="Automation Scheduler">
       {actionMessage && (
         <div
           className={`mb-6 p-4 rounded-lg flex items-center justify-between text-sm ${
@@ -224,7 +224,7 @@ export const AutomationsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             <Clock className="w-7 h-7 text-indigo-400" />
-            <span>Automated Career Intelligence</span>
+            <span>Automations</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Configure recurring background syncs, report generation, application follow-up reminders & AI career insights.
@@ -557,13 +557,6 @@ export const AutomationsPage: React.FC = () => {
                     <option value="GITHUB_SYNC">GitHub Repository Sync</option>
                     <option value="LEETCODE_SYNC">LeetCode Sync</option>
                     <option value="CODEFORCES_SYNC">Codeforces Sync</option>
-                    <option value="PORTFOLIO_REFRESH">Portfolio Refresh</option>
-                    <option value="RESUME_ANALYSIS">Resume Re-Analysis</option>
-                    <option value="PROFILE_REFRESH">Cross-Platform Profile Refresh</option>
-                    <option value="JOB_READINESS_REFRESH">Job Readiness Analysis</option>
-                    <option value="CAREER_REPORT">Career Report Generation</option>
-                    <option value="APPLICATION_FOLLOWUP_CHECK">Application Follow-up Check</option>
-                    <option value="CAREER_INSIGHT">AI Career Insight Synthesis</option>
                   </select>
                 </div>
 
