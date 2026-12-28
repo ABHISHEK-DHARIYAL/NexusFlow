@@ -1,7 +1,6 @@
 import { RefreshToken, Prisma } from '@prisma/client';
 import { IRefreshTokenRepository } from '../interfaces/IRefreshTokenRepository';
 import { prisma } from '../lib/prisma';
-import { logger } from '../logger';
 
 export class RefreshTokenRepository implements IRefreshTokenRepository {
   async create(data: Prisma.RefreshTokenCreateInput): Promise<RefreshToken> {
@@ -9,15 +8,10 @@ export class RefreshTokenRepository implements IRefreshTokenRepository {
   }
 
   async findByTokenHash(tokenHash: string): Promise<RefreshToken | null> {
-    try {
-      return await prisma.refreshToken.findUnique({
-        where: { tokenHash },
-        include: { user: true },
-      });
-    } catch (err) {
-      logger.database.error(`RefreshTokenRepository.findByTokenHash failed: ${(err as Error).message}`);
-      return null;
-    }
+    return prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
   }
 
   async revokeToken(id: string): Promise<RefreshToken> {

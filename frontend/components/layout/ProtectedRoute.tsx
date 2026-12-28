@@ -4,7 +4,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { ShieldCheck, Loader2 } from 'lucide-react';
 
 export const ProtectedRoute: React.FC = () => {
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, connectionError, initializeAuth } = useAuthStore();
 
   if (isLoading) {
     return (
@@ -18,6 +18,20 @@ export const ProtectedRoute: React.FC = () => {
             <span>Verifying NexusFlow security session...</span>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (connectionError && !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center gap-3 p-4 text-center">
+        <p className="text-slate-300 text-sm">The server is not responding yet. You are still signed in.</p>
+        <button
+          onClick={() => initializeAuth()}
+          className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm cursor-pointer"
+        >
+          Try again
+        </button>
       </div>
     );
   }

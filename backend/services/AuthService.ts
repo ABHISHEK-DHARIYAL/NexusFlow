@@ -24,7 +24,7 @@ export const buildRefreshCookieOptions = (): CookieOptions => ({
   httpOnly: true,
   secure: IS_PROD,
   sameSite: IS_PROD ? 'none' : 'lax',
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
+  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days in ms
   path: '/api/auth',
 });
 

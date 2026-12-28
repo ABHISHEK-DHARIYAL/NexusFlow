@@ -253,10 +253,10 @@ export class UnifiedCareerDashboardService {
 
     const user = {
       id: userId,
-      name: dbUser?.name || 'Alex Rivera',
-      username: dbUser?.username || 'arivera-dev',
-      email: dbUser?.email || 'alex.rivera@nexusflow.dev',
-      avatarUrl: dbUser?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      name: dbUser?.name || '',
+      username: dbUser?.username || '',
+      email: dbUser?.email || '',
+      avatarUrl: dbUser?.avatarUrl || '',
     };
 
     // 2. Fetch Module Data safely in parallel
@@ -304,8 +304,8 @@ export class UnifiedCareerDashboardService {
       }), []),
     ]);
 
-    // Check if we need default fallback mock values for user usr_01h8x9p3 if DB is empty
-    const isMockUser = userId === 'usr_01h8x9p3' || userId === 'default-user';
+    // Check if we need default fallback mock values for user usr_01h8x9p3 if DB is empty (disabled)
+    const isMockUser: boolean = false; // sample data disabled: show only the account's own data
 
     // 3. Profile Completeness
     const connectedSources = {

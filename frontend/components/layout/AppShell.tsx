@@ -1,3 +1,4 @@
+import { useNotifications } from '../../hooks/useNotifications';
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
@@ -6,6 +7,7 @@ import { CommandPalette } from '../ui/CommandPalette';
 import { useWebSocket } from '../../hooks/useWebSocket';
 
 export const AppShell: React.FC = () => {
+  useNotifications(); // load this account's notifications for the badges
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 

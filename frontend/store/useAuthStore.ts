@@ -11,6 +11,7 @@ interface AuthState {
   isLoading: boolean;
   accessToken: string | null;
   authError: string | null;
+  connectionError: boolean;
 
   initializeAuth: () => Promise<void>;
   signup: (data: { email: string; password: string; username?: string; name?: string }) => Promise<boolean>;
@@ -24,6 +25,13 @@ interface AuthState {
   clearAuth: () => void;
 }
 
+const isRejected = (err: any) => [400, 401, 403, 422].includes(err?.status);
+
+// A full page load drops all in-memory data, so the next account never sees it.
+const goToLogin = () => {
+  if (typeof window !== 'undefined') window.location?.assign?.('/login');
+};
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   githubAccount: null,
@@ -31,9 +39,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoading: true,
   accessToken: null,
   authError: null,
+  connectionError: false,
 
   initializeAuth: async () => {
-    set({ isLoading: true });
+    set({ isLoading: true, connectionError: false });
 
     // Restore the saved login: the refresh token (HTTP-only cookie and/or
     // the localStorage copy) mints a fresh access token, so the user does
@@ -41,33 +50,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // few times on network errors / 5xx because free hosting tiers can
     // take a while to wake the backend up - we must not mistake a sleeping
     // server for a signed-out user.
-    const MAX_ATTEMPTS = 4;
+    const MAX_ATTEMPTS = 6;
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try {
         const authData = await authService.refreshTokens();
-        if (authData.accessToken) {
-          set({
-            user: authData.user,
-            githubAccount: authData.githubAccount || null,
-            isAuthenticated: true,
-            accessToken: authData.accessToken,
-            isLoading: false,
-          });
+        set({
+          user: authData.user,
+          githubAccount: authData.githubAccount || null,
+          isAuthenticated: true,
+          accessToken: authData.accessToken,
+          isLoading: false,
+        });
+        return;
+      } catch (err: any) {
+        // Only a real rejection from the server ends the saved login.
+        if (isRejected(err)) {
+          get().clearAuth();
           return;
         }
-        break;
-      } catch (err: any) {
-        const status = err?.status;
-        const transient = status === 0 || (typeof status === 'number' && status >= 500);
-        if (transient && attempt < MAX_ATTEMPTS) {
-          await new Promise((r) => setTimeout(r, 2000 * attempt));
-          continue;
+        if (attempt < MAX_ATTEMPTS) {
+          await new Promise((r) => setTimeout(r, 3000 * attempt));
         }
-        break; // Definitive "not signed in" (or gave up retrying)
       }
     }
 
-    get().clearAuth();
+    // Server unreachable: keep the stored token and offer a retry.
+    set({ isLoading: false, connectionError: true });
   },
 
   signup: async (data) => {
@@ -123,6 +131,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // clears the HTTP-only cookie and resets local state.
       await authService.logout();
       get().clearAuth();
+      goToLogin();
       return true;
     } catch (err: any) {
       set({ authError: err?.message || 'Could not delete your account. Please try again.' });
@@ -137,6 +146,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // Ignore logout errors
     } finally {
       get().clearAuth();
+      goToLogin();
     }
   },
 
@@ -152,7 +162,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         });
       }
     } catch (err: any) {
-      if ([400, 401, 403, 422].includes(err?.status)) get().clearAuth();
+      if (isRejected(err)) get().clearAuth();
     }
   },
 
@@ -178,6 +188,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isAuthenticated: false,
       accessToken: null,
       isLoading: false,
+      connectionError: false,
     });
   },
 }));

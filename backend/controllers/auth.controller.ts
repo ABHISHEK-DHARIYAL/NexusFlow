@@ -242,7 +242,7 @@ export class AuthController {
   static async refresh(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const rawRefreshToken =
-        req.cookies?.refreshToken || (req.body && req.body.refreshToken);
+        req.body?.refreshToken || req.cookies?.refreshToken;
 
       if (!rawRefreshToken) {
         throw new UnauthorizedError('No refresh token provided in cookies or request body');
@@ -267,7 +267,7 @@ export class AuthController {
   static async logout(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const rawRefreshToken =
-        req.cookies?.refreshToken || (req.body && req.body.refreshToken);
+        req.body?.refreshToken || req.cookies?.refreshToken;
 
       if (rawRefreshToken) {
         await authService.logout(rawRefreshToken);

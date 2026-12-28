@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { Notification } from '../types';
-import { mockNotifications } from '../mocks/notifications';
 
 interface NotificationState {
   notifications: Notification[];
   unreadCount: number;
+  setNotifications: (notifications: Notification[]) => void;
   addNotification: (notification: Partial<Notification>) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
@@ -12,8 +12,10 @@ interface NotificationState {
 }
 
 export const useNotificationStore = create<NotificationState>((set) => ({
-  notifications: mockNotifications,
-  unreadCount: mockNotifications.filter((n) => !n.isRead).length,
+  notifications: [],
+  unreadCount: 0,
+  setNotifications: (notifications) =>
+    set({ notifications, unreadCount: notifications.filter((n) => !n.isRead).length }),
   addNotification: (notification: Partial<Notification>) =>
     set((state) => {
       const newNotif: Notification = {

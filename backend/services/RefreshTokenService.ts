@@ -15,8 +15,8 @@ export class RefreshTokenService {
     const tokenHash = this.tokenService.hashRefreshToken(rawToken);
     const tokenFamilyId = familyId || this.tokenService.generateFamilyId();
     
-    // Default 7 days expiry
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    // Default 30 days expiry
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
     await this.refreshTokenRepo.create({
       user: { connect: { id: userId } },
@@ -57,8 +57,24 @@ export class RefreshTokenService {
       Date.now() - new Date(existingToken.updatedAt).getTime() < REUSE_GRACE_MS &&
       new Date() <= existingToken.expiresAt;
 
+    // If the tab or app is closed while a refresh is in flight, the browser
+    // never receives the new token and comes back with the old one. That is
+    // the case when the token issued in its place is still unused.
+    let unusedSuccessor: { id: string } | null = null;
+    if (existingToken.isRevoked && existingToken.updatedAt && !withinGrace && new Date() <= existingToken.expiresAt) {
+      const rotatedAt = new Date(existingToken.updatedAt).getTime();
+      unusedSuccessor = await prisma.refreshToken.findFirst({
+        where: {
+          familyId: existingToken.familyId,
+          isRevoked: false,
+          createdAt: { gte: new Date(rotatedAt - 5000), lte: new Date(rotatedAt + 5000) },
+        },
+        select: { id: true },
+      });
+    }
+
     // Check if revoked -> REUSE DETECTED!
-    if (existingToken.isRevoked && !withinGrace) {
+    if (existingToken.isRevoked && !withinGrace && !unusedSuccessor) {
       logger.auth.error(
         `🚨 [SECURITY LOG] Refresh token reuse detected! UserId: ${existingToken.userId}, FamilyId: ${existingToken.familyId}`
       );
@@ -76,7 +92,7 @@ export class RefreshTokenService {
 
     const newRawRefreshToken = this.tokenService.generateRefreshToken();
     const newTokenHash = this.tokenService.hashRefreshToken(newRawRefreshToken);
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
     // Atomic rotation in transaction
     await prisma.$transaction(async (tx) => {
@@ -86,6 +102,13 @@ export class RefreshTokenService {
           where: { id: existingToken.id },
           data: { isRevoked: true },
         });
+      }
+
+      // Lost-response recovery: retire the token the browser never got, and
+      // re-stamp the old one so a second lost response is also recoverable.
+      if (unusedSuccessor) {
+        await tx.refreshToken.update({ where: { id: unusedSuccessor.id }, data: { isRevoked: true } });
+        await tx.refreshToken.update({ where: { id: existingToken.id }, data: { isRevoked: true } });
       }
 
       // Create new token in same family
@@ -115,7 +138,7 @@ export class RefreshTokenService {
     const existingToken = await this.refreshTokenRepo.findByTokenHash(tokenHash);
 
     if (existingToken) {
-      await this.refreshTokenRepo.revokeToken(existingToken.id);
+      await this.refreshTokenRepo.revokeFamily(existingToken.familyId);
       logger.auth.info(`[Refresh Token] Revoked refresh token for userId: ${existingToken.userId}`);
     }
   }

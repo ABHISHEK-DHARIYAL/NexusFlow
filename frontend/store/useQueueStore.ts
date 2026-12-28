@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { Task } from '../types';
-import { mockTasks } from '../mocks/tasks';
 
 interface QueueState {
   tasks: Task[];
@@ -16,7 +15,7 @@ interface QueueState {
 }
 
 export const useQueueStore = create<QueueState>((set) => ({
-  tasks: mockTasks,
+  tasks: [],
   statusFilter: 'ALL',
   typeFilter: 'ALL',
   searchQuery: '',

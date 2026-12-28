@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { notificationService } from '../services/notification.service';
 import { Notification } from '../types';
+import { useNotificationStore } from '../store/useNotificationStore';
 
 export const useNotifications = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -23,6 +24,11 @@ export const useNotifications = () => {
   useEffect(() => {
     fetchNotifications();
   }, [fetchNotifications]);
+
+  // Keep the bell and sidebar badges in step with what the server returned.
+  useEffect(() => {
+    if (!isLoading && !error) useNotificationStore.getState().setNotifications(notifications);
+  }, [notifications, isLoading, error]);
 
   const markAsRead = async (id: string) => {
     await notificationService.markAsRead(id);
