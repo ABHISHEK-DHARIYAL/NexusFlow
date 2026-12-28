@@ -9,11 +9,8 @@ import {
   ListTodo,
   Cpu,
   Settings as SettingsIcon,
-  Moon,
-  Sun,
   LogOut,
 } from 'lucide-react';
-import { useThemeStore } from '../../store/useThemeStore';
 import { useAuthStore } from '../../store/useAuthStore';
 
 export interface CommandPaletteProps {
@@ -24,7 +21,6 @@ export interface CommandPaletteProps {
 export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
-  const { theme, setTheme } = useThemeStore();
   const { logout } = useAuthStore();
 
   useEffect(() => {
@@ -80,12 +76,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
       label: 'Go to Settings',
       icon: <SettingsIcon className="w-4 h-4 text-slate-400" />,
       perform: () => navigate('/settings'),
-    },
-    {
-      id: 'theme',
-      label: `Toggle Theme (Current: ${theme})`,
-      icon: theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-400" />,
-      perform: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
     },
     {
       id: 'logout',

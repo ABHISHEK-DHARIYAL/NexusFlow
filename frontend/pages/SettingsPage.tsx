@@ -7,14 +7,12 @@ import { Button } from '../components/ui/Button';
 import { Switch } from '../components/ui/Switch';
 import { Modal } from '../components/ui/Modal';
 import { useAuthStore } from '../store/useAuthStore';
-import { useThemeStore } from '../store/useThemeStore';
 import { settingsService } from '../services/settings.service';
 import { Github, Key, Save, Loader2, CheckCircle2, AlertTriangle, Trash2 } from 'lucide-react';
 
 export const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { githubAccount, connectGithub, deleteAccount, authError } = useAuthStore();
-  const { theme, setTheme } = useThemeStore();
   const [searchParams] = useSearchParams();
   const githubJustConnected = searchParams.get('github') === 'connected';
 
@@ -41,7 +39,6 @@ export const SettingsPage: React.FC = () => {
       await settingsService.updateSettings({
         emailNotifications,
         autoRetryFailedTasks,
-        theme: theme as 'dark' | 'light',
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
@@ -70,7 +67,7 @@ export const SettingsPage: React.FC = () => {
   return (
     <PageContainer
       title="Platform Settings"
-      description="Manage account credentials, OAuth integrations, notification preferences, and themes."
+      description="Manage account credentials, OAuth integrations, and notification preferences."
       action={
         <Button
           size="sm"
@@ -125,11 +122,6 @@ export const SettingsPage: React.FC = () => {
         <Card className="space-y-4 p-6">
           <h3 className="font-semibold text-slate-100 text-sm">System Preferences</h3>
           <div className="space-y-3">
-            <Switch
-              label="Enable Dark Theme"
-              checked={theme === 'dark'}
-              onChange={(val) => setTheme(val ? 'dark' : 'light')}
-            />
             <Switch
               label="Email Notifications on Security Warnings"
               checked={emailNotifications}
